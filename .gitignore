@@ -1,0 +1,10 @@
+node_modules/
+client-agent/.venv/
+client-agent/build/
+client-agent/dist/
+client-agent/*.spec
+client-agent/__pycache__/
+server/data/
+server/public/
+*.log
+.DS_Store
