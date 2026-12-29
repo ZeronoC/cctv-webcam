@@ -17,6 +17,8 @@ echo Membangun file standalone CCTV-Agent-SMK.exe...
   --windowed ^
   --name "CCTV-Agent-SMK" ^
   --hidden-import "engineio.async_drivers.threading" ^
+  --hidden-import "simple_websocket" ^
+  --hidden-import "websocket" ^
   --hidden-import "pystray._win32" ^
   main.py
 
@@ -26,8 +28,8 @@ if exist "dist\CCTV-Agent-SMK.exe" (
   echo ============================================================
   echo   BUILD BERHASIL!
   echo   File siap distribusi: client-agent\dist\CCTV-Agent-SMK.exe
-  echo   (Sertakan server_url.txt di samping .exe agar otomatis
-  echo    mengarah ke IP server Ubuntu Anda)
+  echo   Sertakan server_url.txt di samping .exe agar otomatis
+  echo   mengarah ke IP server Ubuntu Anda.
   echo ============================================================
 ) else (
   echo BUILD GAGAL! Periksa pesan error di atas.

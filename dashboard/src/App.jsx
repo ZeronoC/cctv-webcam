@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import { apiFetch } from './lib/api';
 import { connectDashboardSocket, disconnectDashboardSocket } from './lib/socket';
 import Navbar from './components/Navbar';
+import MobileBottomNav from './components/MobileBottomNav';
 import LiveMonitorModal from './components/LiveMonitorModal';
 import PairDeviceModal from './components/PairDeviceModal';
 import ChangePasswordModal from './components/ChangePasswordModal';
@@ -14,7 +15,7 @@ import UsersPage from './pages/UsersPage';
 import AuditLogPage from './pages/AuditLogPage';
 
 export default function App() {
-  const { user, loading, setPendingUsersCount } = useAuth();
+  const { user, loading, pendingUsersCount, setPendingUsersCount } = useAuth();
   const [authView, setAuthView] = useState('login'); // 'login' | 'register'
   const [activeTab, setActiveTab] = useState('monitor'); // 'monitor' | 'users' | 'audit'
   const [devices, setDevices] = useState([]);
@@ -103,8 +104,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
-        <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-slate-50 text-slate-600 dark:bg-slate-950 dark:text-slate-300">
+        <Loader2 className="h-8 w-8 animate-spin text-cyan-500" />
       </div>
     );
   }
@@ -154,7 +155,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-[100dvh] bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -165,7 +166,8 @@ export default function App() {
         onOpenPasswordModal={() => setShowPasswordModal(true)}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
+      {/* Padding bawah ekstra di mobile agar konten tidak tertutup Bottom Navigation Bar */}
+      <main className="mx-auto max-w-[1600px] px-3.5 pb-24 pt-4 sm:px-6 sm:pt-6 md:pb-8">
         {activeTab === 'monitor' && (
           <DashboardPage
             devices={devices}
@@ -181,6 +183,15 @@ export default function App() {
         {activeTab === 'users' && isAdmin && <UsersPage />}
         {activeTab === 'audit' && isAdmin && <AuditLogPage />}
       </main>
+
+      {/* Android Bottom Navigation Bar (muncul di HP < md) */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isAdmin={isAdmin}
+        pendingUsersCount={pendingUsersCount}
+        onOpenPairModal={() => setShowPairModal(true)}
+      />
 
       {watchingDevice && (
         <LiveMonitorModal
@@ -205,7 +216,7 @@ export default function App() {
       {showPasswordModal && <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />}
 
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-xs font-medium text-white shadow-2xl backdrop-blur">
+        <div className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-2xl border border-slate-200 bg-slate-900/95 px-4 py-3 text-center text-xs font-medium text-white shadow-2xl backdrop-blur dark:border-slate-700 md:inset-x-auto md:bottom-5 md:right-5 md:mx-0 md:text-left">
           {toastMsg}
         </div>
       )}

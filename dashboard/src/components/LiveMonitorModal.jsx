@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
+  ArrowLeft,
   Camera,
   Monitor,
   Sparkles,
@@ -18,7 +19,7 @@ import { apiFetch } from '../lib/api';
 const MODE_OPTIONS = [
   { id: 'auto', label: 'Otomatis', icon: Sparkles, desc: 'Webcam utama, pindah layar jika kamera dipakai' },
   { id: 'webcam', label: 'Webcam', icon: Camera, desc: 'Kamera PC karyawan' },
-  { id: 'screen', label: 'Layar Komputer', icon: Monitor, desc: 'Tampilan layar monitor PC' },
+  { id: 'screen', label: 'Layar', icon: Monitor, desc: 'Tampilan layar monitor PC' },
 ];
 
 const QUALITY_OPTIONS = [
@@ -171,80 +172,88 @@ export default function LiveMonitorModal({ device, socket, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-2 backdrop-blur-sm sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm sm:p-5">
       <div
         ref={containerRef}
-        className="flex h-full max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-slate-950 sm:h-full sm:max-h-[92vh] sm:max-w-6xl sm:rounded-2xl sm:border sm:border-slate-200 dark:sm:border-slate-800"
       >
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white">
-              <span className="h-2 w-2 rounded-full bg-white animate-pulse-live" />
+        {/* Top Bar (Android App Header style di HP) */}
+        <div className="safe-top flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/95 sm:px-4 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Tombol Kembali ala Android */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Kembali"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 active:scale-95 dark:text-slate-200 dark:hover:bg-slate-800 sm:hidden"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white sm:text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-live sm:h-2 sm:w-2" />
               LIVE
             </span>
-            <div>
-              <h2 className="text-sm font-bold text-white sm:text-base">{device.name}</h2>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+                {device.name}
+              </h2>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                 <span className="font-mono">{device.local_ip || '-'}</span>
                 {activeSource && (
                   <>
                     <span>•</span>
-                    <span className="font-semibold text-cyan-400">
-                      {activeSource === 'screen' ? 'Sumber: Layar Komputer' : 'Sumber: Webcam'}
+                    <span className="font-semibold text-cyan-600 dark:text-cyan-400">
+                      {activeSource === 'screen' ? 'Layar' : 'Webcam'}
                     </span>
                   </>
                 )}
                 {resolution && (
-                  <>
-                    <span>•</span>
-                    <span className="font-mono">{resolution}</span>
-                  </>
+                  <span className="hidden font-mono sm:inline">• {resolution}</span>
                 )}
                 {fps > 0 && (
                   <>
                     <span>•</span>
-                    <span className="font-mono text-emerald-400">{fps} FPS</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400">{fps} FPS</span>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               onClick={toggleFullscreen}
               title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-              className="rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
             <button
               onClick={onClose}
               title="Tutup & Matikan Kamera"
-              className="flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/30 transition hover:bg-rose-500 hover:text-white"
+              className="hidden items-center gap-1.5 rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-600 ring-1 ring-rose-500/30 transition hover:bg-rose-500 hover:text-white dark:text-rose-300 sm:flex"
             >
               <X className="h-4 w-4" />
-              <span className="hidden sm:inline">Tutup</span>
+              Tutup
             </button>
           </div>
         </div>
 
-        {/* Banner Fallback ketika webcam sedang dipakai Zoom / Meet / aplikasi lain */}
+        {/* Banner Fallback */}
         {fallbackReason && activeSource === 'screen' && (
-          <div className="flex items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-xs text-amber-200">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-              <span>
-                {fallbackReason === 'camera_in_use'
-                  ? `Webcam sedang digunakan oleh ${cameraBusyApp || 'aplikasi lain (mis. Zoom / Meet)'} — otomatis dialihkan menampilkan Layar Komputer.`
-                  : 'Webcam tidak terdeteksi pada PC ini — otomatis menampilkan Layar Komputer.'}
-              </span>
-            </div>
+          <div className="flex items-center gap-2.5 border-b border-amber-500/30 bg-amber-50 px-3.5 py-2 text-xs text-amber-800 dark:bg-amber-500/15 dark:text-amber-200 sm:px-4">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+            <span>
+              {fallbackReason === 'camera_in_use'
+                ? `Webcam sedang digunakan oleh ${cameraBusyApp || 'aplikasi lain (Zoom / Meet)'} — otomatis menampilkan Layar Komputer.`
+                : 'Webcam tidak terdeteksi — otomatis menampilkan Layar Komputer.'}
+            </span>
           </div>
         )}
 
-        {/* Video Viewport */}
+        {/* Video Viewport (Selalu hitam seperti CCTV/video player) */}
         <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-black">
           {frameSrc && !isOffline ? (
             <img
@@ -272,22 +281,22 @@ export default function LiveMonitorModal({ device, socket, onClose }) {
             </div>
           )}
 
-          {/* Watermark waktu ala CCTV */}
+          {/* Watermark ala CCTV */}
           {frameSrc && !isOffline && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded bg-black/60 px-2.5 py-1 font-mono text-[11px] text-slate-200 backdrop-blur-sm">
+            <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/60 px-2.5 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-sm sm:text-[11px]">
               {device.name.toUpperCase()} • {activeSource === 'screen' ? 'SCREEN' : 'CAM-01'}
             </div>
           )}
         </div>
 
-        {/* Bottom Control Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-900/95 px-4 py-3">
-          {/* Pilihan Sumber: Otomatis / Webcam / Layar Komputer */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        {/* Bottom Control Deck (Ergonomis untuk jempol Android & rapi di Desktop) */}
+        <div className="safe-bottom flex flex-col gap-2.5 border-t border-slate-200 bg-white px-3.5 py-3 dark:border-slate-800 dark:bg-slate-900/95 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
+          {/* Pilihan Sumber: Otomatis / Webcam / Layar */}
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+            <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:inline">
               Sumber:
             </span>
-            <div className="inline-flex rounded-xl border border-slate-700/80 bg-slate-950 p-1">
+            <div className="grid grid-cols-3 rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700/80 dark:bg-slate-950 sm:inline-flex sm:rounded-xl">
               {MODE_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
                 const selected = mode === opt.id;
@@ -297,14 +306,14 @@ export default function LiveMonitorModal({ device, socket, onClose }) {
                     type="button"
                     onClick={() => changeMode(opt.id)}
                     title={opt.desc}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition active:scale-95 sm:rounded-lg sm:px-3 sm:py-1.5 ${
                       selected
-                        ? 'bg-cyan-500 text-slate-950 shadow'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                        ? 'bg-cyan-600 text-white shadow dark:bg-cyan-500 dark:text-slate-950'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
-                    {opt.label}
+                    <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}
@@ -312,17 +321,17 @@ export default function LiveMonitorModal({ device, socket, onClose }) {
           </div>
 
           {/* Kualitas & Aksi */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+          <div className="flex items-center justify-between gap-2 sm:justify-end">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-800 dark:bg-slate-950">
               {QUALITY_OPTIONS.map((q) => (
                 <button
                   key={q.id}
                   type="button"
                   onClick={() => changeQuality(q.id)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition sm:py-1 ${
                     quality === q.id
-                      ? 'bg-slate-700 text-white'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   {q.label}
@@ -330,34 +339,39 @@ export default function LiveMonitorModal({ device, socket, onClose }) {
               ))}
             </div>
 
-            <button
-              type="button"
-              disabled={!frameSrc || savingThumb}
-              onClick={handleSaveAsPreview}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
-            >
-              {thumbSaved ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  Preview Tersimpan
-                </>
-              ) : (
-                <>
-                  <ImageIcon className="h-3.5 w-3.5 text-cyan-400" />
-                  Jadikan Preview
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={!frameSrc || savingThumb}
+                onClick={handleSaveAsPreview}
+                title="Simpan frame ini sebagai gambar kotak preview"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:py-1.5"
+              >
+                {thumbSaved ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="hidden sm:inline">Tersimpan</span>
+                  </>
+                ) : (
+                  <>
+                    <ImageIcon className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                    <span className="hidden sm:inline">Jadikan Preview</span>
+                    <span className="sm:hidden">Preview</span>
+                  </>
+                )}
+              </button>
 
-            <button
-              type="button"
-              disabled={!frameSrc}
-              onClick={handleSnapshot}
-              className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-slate-700 transition hover:bg-slate-700 disabled:opacity-40"
-            >
-              <Download className="h-3.5 w-3.5 text-emerald-400" />
-              Snapshot
-            </button>
+              <button
+                type="button"
+                disabled={!frameSrc}
+                onClick={handleSnapshot}
+                title="Unduh Snapshot"
+                className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-95 disabled:opacity-40 dark:bg-slate-800 dark:ring-1 dark:ring-slate-700 dark:hover:bg-slate-700 sm:py-1.5"
+              >
+                <Download className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="hidden sm:inline">Snapshot</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

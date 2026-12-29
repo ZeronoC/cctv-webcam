@@ -154,7 +154,7 @@ class QRPairingWindow:
             text="Buka Dashboard di HP/PC Admin → klik 'Scan QR Tambah PC'\n→ arahkan kamera ke QR di atas dan beri nama PC ini.",
             bg="#020617",
             fg="#94a3b8",
-            font=("Segoe UI", 8.5),
+            font=("Segoe UI", 9),
             justify="center",
         ).pack()
 

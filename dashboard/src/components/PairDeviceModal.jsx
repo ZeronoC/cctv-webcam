@@ -77,7 +77,7 @@ export default function PairDeviceModal({ onClose, onPaired }) {
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraError(
-        'Browser memblokir kamera live pada alamat HTTP lokal (non-HTTPS). Gunakan tombol "Foto QR Pakai Kamera HP" di bawah ini — tetap memakai kamera HP secara langsung!'
+        'Browser memblokir kamera live pada alamat HTTP lokal (non-HTTPS). Gunakan tombol "Foto QR (Kamera HP)" di samping — tetap membuka kamera HP secara langsung!'
       );
       return;
     }
@@ -121,12 +121,11 @@ export default function PairDeviceModal({ onClose, onPaired }) {
       }, 100);
     } catch {
       setCameraError(
-        'Tidak bisa membuka kamera live (izin ditolak atau diakses lewat HTTP). Gunakan tombol "Foto QR Pakai Kamera HP" atau masukkan 6 digit kode di bawah.'
+        'Tidak bisa membuka kamera live (izin ditolak atau diakses lewat HTTP). Gunakan tombol "Foto QR (Kamera HP)" atau masukkan 6 digit kode di bawah.'
       );
     }
   };
 
-  // Fallback ampuh untuk HP di LAN HTTP: buka kamera bawaan HP -> foto QR -> decode otomatis di browser
   const handlePhotoCapture = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -199,17 +198,22 @@ export default function PairDeviceModal({ onClose, onPaired }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="animate-sheet-up safe-bottom w-full max-w-lg overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl">
+        {/* Android Bottom Sheet Drag Handle */}
+        <div className="pt-2.5 sm:hidden">
+          <div className="mx-auto h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800 sm:py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
               <QrCode className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Tambah PC via Scan QR</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Tambah PC via Scan QR</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Scan barcode yang tampil di layar komputer karyawan
               </p>
             </div>
@@ -219,15 +223,15 @@ export default function PairDeviceModal({ onClose, onPaired }) {
               stopCamera();
               onClose();
             }}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="max-h-[80vh] overflow-y-auto p-5">
+        <div className="max-h-[80dvh] overflow-y-auto p-5">
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -236,9 +240,8 @@ export default function PairDeviceModal({ onClose, onPaired }) {
           {/* STEP 1: SCAN QR / INPUT KODE */}
           {step === 'scan' && (
             <div className="space-y-4">
-              {/* Live Video Preview */}
               {cameraActive ? (
-                <div className="relative overflow-hidden rounded-xl border border-cyan-500/40 bg-black">
+                <div className="relative overflow-hidden rounded-2xl border border-cyan-500/50 bg-black">
                   <video ref={videoRef} className="aspect-[4/3] w-full object-cover" muted playsInline />
                   <canvas ref={canvasRef} className="hidden" />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -247,34 +250,38 @@ export default function PairDeviceModal({ onClose, onPaired }) {
                   <button
                     type="button"
                     onClick={stopCamera}
-                    className="absolute bottom-3 right-3 rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-white"
+                    className="absolute bottom-3 right-3 rounded-xl bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-white"
                   >
                     Hentikan Kamera
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={startLiveCamera}
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-5 text-center transition hover:bg-cyan-500/20"
+                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-cyan-500/35 bg-cyan-50/70 px-3 py-5 text-center transition hover:bg-cyan-100/70 active:scale-[0.98] dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20"
                   >
-                    <Camera className="h-7 w-7 text-cyan-400" />
+                    <Camera className="h-7 w-7 text-cyan-600 dark:text-cyan-400" />
                     <div>
-                      <div className="text-sm font-bold text-white">Scan Kamera Live</div>
-                      <div className="text-[11px] text-slate-400">Arahkan kamera ke layar PC</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
+                        Kamera Live
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Scan langsung</div>
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-5 text-center transition hover:bg-emerald-500/20"
+                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-50/70 px-3 py-5 text-center transition hover:bg-emerald-100/70 active:scale-[0.98] dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20"
                   >
-                    <Upload className="h-7 w-7 text-emerald-400" />
+                    <Upload className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />
                     <div>
-                      <div className="text-sm font-bold text-white">Foto QR (Kamera HP)</div>
-                      <div className="text-[11px] text-slate-400">Cocok untuk HTTP di LAN</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
+                        Foto QR (HP)
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Cocok HTTP LAN</div>
                     </div>
                   </button>
 
@@ -290,17 +297,17 @@ export default function PairDeviceModal({ onClose, onPaired }) {
               )}
 
               {cameraError && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
                   {cameraError}
                 </div>
               )}
 
               <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-slate-800" />
-                <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+                <span className="mx-3 shrink text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   Atau Masukkan Kode 6 Digit
                 </span>
-                <div className="flex-grow border-t border-slate-800" />
+                <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
               </div>
 
               <form
@@ -311,21 +318,22 @@ export default function PairDeviceModal({ onClose, onPaired }) {
                 className="flex gap-2"
               >
                 <div className="relative flex-1">
-                  <Keyboard className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Keyboard className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
                     placeholder="Contoh: 482910"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 font-mono text-sm tracking-widest text-white placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 py-3 pl-10 pr-3 font-mono text-sm tracking-widest text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 sm:py-2.5"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={!manualCode.trim() || lookupLoading}
-                  className="flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-cyan-500 active:scale-95 disabled:opacity-50 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 sm:py-2.5"
                 >
-                  {lookupLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Cek Kode'}
+                  {lookupLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Cek'}
                 </button>
               </form>
             </div>
@@ -334,29 +342,31 @@ export default function PairDeviceModal({ onClose, onPaired }) {
           {/* STEP 2: BERI NAMA PC */}
           {step === 'name' && pairingInfo && (
             <form onSubmit={handleConfirmPair} className="space-y-4">
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50 p-4 dark:bg-emerald-500/10">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   <Monitor className="h-4 w-4" />
                   PC KLIEN DITEMUKAN
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-400">Hostname:</span>
-                    <div className="font-semibold text-white">{pairingInfo.hostname}</div>
+                    <span className="text-slate-500 dark:text-slate-400">Hostname:</span>
+                    <div className="font-semibold text-slate-900 dark:text-white">{pairingInfo.hostname}</div>
                   </div>
                   <div>
-                    <span className="text-slate-400">IP Lokal:</span>
-                    <div className="font-mono font-semibold text-white">{pairingInfo.localIp || '-'}</div>
+                    <span className="text-slate-500 dark:text-slate-400">IP Lokal:</span>
+                    <div className="font-mono font-semibold text-slate-900 dark:text-white">
+                      {pairingInfo.localIp || '-'}
+                    </div>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-slate-400">Sistem Operasi:</span>
-                    <div className="text-slate-200">{pairingInfo.osInfo}</div>
+                    <span className="text-slate-500 dark:text-slate-400">Sistem Operasi:</span>
+                    <div className="text-slate-700 dark:text-slate-200">{pairingInfo.osInfo}</div>
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Beri Nama PC Ini
                 </label>
                 <input
@@ -365,10 +375,10 @@ export default function PairDeviceModal({ onClose, onPaired }) {
                   value={pcName}
                   onChange={(e) => setPcName(e.target.value)}
                   placeholder="Contoh: PC Tata Usaha 1 / PC Pak Ahmad"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 sm:py-2.5"
                 />
-                <p className="mt-1.5 text-[11px] text-slate-400">
-                  Setelah disimpan, aplikasi di PC karyawan akan otomatis masuk latar belakang dan memunculkan notifikasi 5 detik.
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Setelah disimpan, aplikasi di PC karyawan otomatis masuk latar belakang dan memunculkan notifikasi 5 detik.
                 </p>
               </div>
 
@@ -379,17 +389,17 @@ export default function PairDeviceModal({ onClose, onPaired }) {
                     setStep('scan');
                     setError('');
                   }}
-                  className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+                  className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   Kembali
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-cyan-500 disabled:opacity-50 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 sm:flex-none"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Simpan & Hubungkan PC
+                  Simpan & Hubungkan
                 </button>
               </div>
             </form>
@@ -398,17 +408,17 @@ export default function PairDeviceModal({ onClose, onPaired }) {
           {/* STEP 3: SELESAI */}
           {step === 'done' && (
             <div className="py-4 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h3 className="text-lg font-bold text-white">PC Berhasil Terhubung!</h3>
-              <p className="mt-1 text-sm text-slate-400">
-                <span className="font-semibold text-white">{pcName}</span> sekarang sudah tampil di dashboard CCTV dan berjalan di latar belakang.
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">PC Berhasil Terhubung!</h3>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-slate-900 dark:text-white">{pcName}</span> sekarang sudah tampil di dashboard CCTV.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-5 w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400"
+                className="mt-5 w-full rounded-xl bg-cyan-600 py-3 text-sm font-bold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 sm:py-2.5"
               >
                 Selesai & Lihat di Dashboard
               </button>
